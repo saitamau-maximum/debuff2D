@@ -1,6 +1,5 @@
-using System;
-using UnityEngine;
 using System.Collections;
+using UnityEngine;
 
 public class DebuffAddGimmic : MonoBehaviour
 {
@@ -10,35 +9,49 @@ public class DebuffAddGimmic : MonoBehaviour
     [SerializeField] private float deltaTime;
     [SerializeField] private DebuffType type;
 
-    private bool isPlayerInside;
-    private bool isLoopRunning = false;
+    private Coroutine loopCoroutine;
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other != playerCollider) return;
-
-        isPlayerInside = true;
-        if(!isLoopRunning){
-            StartCoroutine(DebuffLoop());
+        if (other != playerCollider)
+        {
+            return;
         }
-    }
-    private void OnDisable()
-    {
-        isPlayerInside = false;
-        isLoopRunning = false;
+
+        if (loopCoroutine == null)
+        {
+            loopCoroutine =
+                StartCoroutine(DebuffLoop());
+        }
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other != playerCollider) return;
+        if (other != playerCollider)
+        {
+            return;
+        }
 
-        isPlayerInside = false;
+        StopLoop();
+    }
+
+    private void OnDisable()
+    {
+        StopLoop();
+    }
+
+    private void StopLoop()
+    {
+        if (loopCoroutine != null)
+        {
+            StopCoroutine(loopCoroutine);
+            loopCoroutine = null;
+        }
     }
 
     private IEnumerator DebuffLoop()
     {
-        isLoopRunning = true;
-        while (isPlayerInside)
+        while (true)
         {
             debuffSystem.AddTemporaryDebuff(
                 addValue,
@@ -47,6 +60,5 @@ public class DebuffAddGimmic : MonoBehaviour
 
             yield return new WaitForSeconds(deltaTime);
         }
-        isLoopRunning = false;
     }
 }

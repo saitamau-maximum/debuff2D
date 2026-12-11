@@ -1,15 +1,15 @@
-using UnityEngine;
 using System.Collections;
-using Unity.VisualScripting;
+using System.Collections.Generic;
+using UnityEngine;
+
 public enum DebuffType
 {
     slow,
     jump,
     jumpCount,
     fallAccelaration,
-    DebuffTypeCount,//デバフ種類数を保持するため必ずデバフ種類の最後に置くこと.
-    all//すべてのデバフを対象とする
-    
+    DebuffTypeCount,    // デバフ種類数
+    all                 // デバフすべてを適用する
 }
 
 [System.Serializable]
@@ -19,7 +19,19 @@ public class DebuffStacks
     public int jump = 0;
     public int jumpCount = 2;
     public int fallAccelaration = 0;
+
+    public static DebuffStacks operator +(DebuffStacks a, DebuffStacks b)
+    {
+        return new DebuffStacks
+        {
+            slow = a.slow + b.slow,
+            jump = a.jump + b.jump,
+            jumpCount = a.jumpCount + b.jumpCount,
+            fallAccelaration = a.fallAccelaration + b.fallAccelaration
+        };
+    }
 }
+
 public class DebuffSystem : MonoBehaviour
 {
     [Header("Floor Debuff Calculate Mode Settings")]
@@ -36,145 +48,189 @@ public class DebuffSystem : MonoBehaviour
     private LimmitJump limmitJump;
     private FallAccelarate fallDebuff;
     private PlayerStatus status;
-    
-    
-    // 上に他のデバフスクリプトも追加可能
-    
-    
+
     private int currentFloor;
-    private DebuffStacks additionalStack;
+
+    private class TemporaryDebuff
+    {
+        public int value;
+        public Coroutine coroutine;
+    }
+
+    private readonly Dictionary<DebuffType, TemporaryDebuff>
+        activeTemporaryDebuffs = new();
+
     private void Start()
     {
-        additionalStack = new DebuffStacks();
         slowDebuff = player.GetComponent<SlowDebuff>();
         jumpDebuff = player.GetComponent<JumpDebuff>();
         limmitJump = player.GetComponent<LimmitJump>();
         fallDebuff = player.GetComponent<FallAccelarate>();
         status = player.GetComponent<PlayerStatus>();
+
         currentFloor = ScreenManager.Instance.CurrentFloor;
-        InitializeAdditonalStack(DebuffType.all);
+
+        ApplyDebuffs();
     }
 
     public void ApplyDebuffs()
     {
         status.ResetToBaseValues();
-        DebuffStacks stacks = useAutoGenerate
+
+        DebuffStacks baseStacks =
+            useAutoGenerate
             ? GenerateStacks(currentFloor)
             : manualStacks;
 
-        if (slowDebuff != null){
-            slowDebuff.Apply(stacks.slow);
+        DebuffStacks finalStacks =
+            baseStacks + CreateTemporaryStacks();
+
+        if (slowDebuff != null)
+        {
+            slowDebuff.Apply(finalStacks.slow);
             slowDebuff.ChangeStatus();
         }
-        if (jumpDebuff != null){
-            jumpDebuff.Apply(stacks.jump);
+
+        if (jumpDebuff != null)
+        {
+            jumpDebuff.Apply(finalStacks.jump);
             jumpDebuff.ChangeStatus();
         }
-        if (limmitJump != null){
-            limmitJump.Apply(stacks.jumpCount);
+
+        if (limmitJump != null)
+        {
+            limmitJump.Apply(finalStacks.jumpCount);
             limmitJump.ChangeStatus();
         }
-        if (fallDebuff != null){
-            fallDebuff.Apply(stacks.fallAccelaration);
+
+        if (fallDebuff != null)
+        {
+            fallDebuff.Apply(finalStacks.fallAccelaration);
             fallDebuff.ChangeStatus();
         }
     }
-    private void InitializeAdditonalStack(DebuffType type)
-    {
-        switch (type)
-        {
-            case DebuffType.slow:
-                additionalStack.slow = 0;
-                break;
-            case DebuffType.jump:
-                additionalStack.jump = 0;
-                break;
-            case DebuffType.jumpCount:
-                additionalStack.jumpCount = 0;
-                break;
-            case DebuffType.fallAccelaration:
-                additionalStack.fallAccelaration = 0;
-                break;
-            case DebuffType.all:
-                additionalStack.slow = 0;
-                additionalStack.jump = 0;
-                additionalStack.jumpCount = 0;
-                additionalStack.fallAccelaration = 0;
-                break;
-            default:
-                Debug.Log($"DebuffSystem.ResetAdditionalStask:invalid DebuffType");
-                break;
-        }
-        ApplyDebuffs();
-    }
-    public void ResetTemporaryDebuffs()
-    {
-        StopAllCoroutines();
 
-        InitializeAdditonalStack(DebuffType.all);
-    }
-
-
-    private void AddStack(int add, DebuffType type)
-    {
-        switch (type)
-        {
-            case DebuffType.slow:
-                additionalStack.slow += add;
-                break;
-            case DebuffType.jump:
-                additionalStack.jump += add;
-                break;
-            case DebuffType.jumpCount:
-                additionalStack.jumpCount += add;
-                break;
-            case DebuffType.fallAccelaration:
-                additionalStack.fallAccelaration += add;
-                break;
-            case DebuffType.all:
-                additionalStack.slow += add;
-                additionalStack.jump += add;
-                additionalStack.jumpCount += add;
-                additionalStack.fallAccelaration += add;
-                break;
-            default:
-                Debug.Log($"DebuffSystem.AddDebuffByOthers:invalid DebuffType");
-                break;
-        }
-        ApplyDebuffs();
-    }
     public void AddTemporaryDebuff(
-    int add,
-    DebuffType type,
-    float duration)
+        int value,
+        DebuffType type,
+        float duration)
     {
-        StartCoroutine(
-            TemporaryDebuffCoroutine(
-                add,
-                type,
-                duration));
-    }
-    private IEnumerator TemporaryDebuffCoroutine(
-    int add,
-    DebuffType type,
-    float duration)
-    {
-        AddStack(add, type);
+        if (type == DebuffType.all)
+        {
+            Debug.LogWarning(
+                "AddTemporaryDebuff: DebuffType.all is not supported.");
+            return;
+        }
 
+        if (activeTemporaryDebuffs.TryGetValue(type, out var oldDebuff))
+        {
+            StopCoroutine(oldDebuff.coroutine);
+        }
+
+        TemporaryDebuff debuff = new TemporaryDebuff
+        {
+            value = value
+        };
+
+        debuff.coroutine =
+            StartCoroutine(
+                TemporaryDebuffCoroutine(type, duration));
+
+        activeTemporaryDebuffs[type] = debuff;
+
+        ApplyDebuffs();
+    }
+
+    private IEnumerator TemporaryDebuffCoroutine(
+        DebuffType type,
+        float duration)
+    {
         yield return new WaitForSeconds(duration);
 
-        AddStack(-add, type);
+        activeTemporaryDebuffs.Remove(type);
+
+        ApplyDebuffs();
     }
 
-    // 全デバフのスタック数を階層から生成する
+    public void ResetTemporaryDebuffs()
+    {
+        foreach (var debuff in activeTemporaryDebuffs.Values)
+        {
+            StopCoroutine(debuff.coroutine);
+        }
+
+        activeTemporaryDebuffs.Clear();
+
+        ApplyDebuffs();
+    }
+
+    private DebuffStacks CreateTemporaryStacks()
+    {
+        DebuffStacks stacks = new DebuffStacks();
+
+        foreach (var pair in activeTemporaryDebuffs)
+        {
+            SetStackByType(
+                stacks,
+                pair.Key,
+                pair.Value.value);
+        }
+
+        return stacks;
+    }
+
+    private static int GetStackByType(
+        DebuffStacks stacks,
+        DebuffType type)
+    {
+        return type switch
+        {
+            DebuffType.slow => stacks.slow,
+            DebuffType.jump => stacks.jump,
+            DebuffType.jumpCount => stacks.jumpCount,
+            DebuffType.fallAccelaration =>
+                stacks.fallAccelaration,
+            _ => 0
+        };
+    }
+
+    private static void SetStackByType(
+        DebuffStacks stacks,
+        DebuffType type,
+        int value)
+    {
+        switch (type)
+        {
+            case DebuffType.slow:
+                stacks.slow = value;
+                break;
+
+            case DebuffType.jump:
+                stacks.jump = value;
+                break;
+
+            case DebuffType.jumpCount:
+                stacks.jumpCount = value;
+                break;
+
+            case DebuffType.fallAccelaration:
+                stacks.fallAccelaration = value;
+                break;
+        }
+    }
+
     private DebuffStacks GenerateStacks(int floor)
     {
         DebuffStacks stacks = new DebuffStacks();
 
-        stacks.slow = floor / 2 + additionalStack.slow;
-        stacks.jump = (floor + 1) / 4 + additionalStack.jump;
-        stacks.fallAccelaration = (floor + 1) / 4 + additionalStack.fallAccelaration;
-        stacks.jumpCount = (2 - (floor / 64)) > 0 ? 2 - (floor / 64) : 0;
+        stacks.slow = floor / 2;
+        stacks.jump = (floor + 1) / 4;
+        stacks.fallAccelaration = (floor + 1) / 4;
+
+        stacks.jumpCount =
+            (2 - (floor / 64)) > 0
+            ? 2 - (floor / 64)
+            : 0;
 
         return stacks;
     }
