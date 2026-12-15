@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: -3462931167138214830}
   - component: {fileID: 8740049806083507196}
   - component: {fileID: 8740049806083507197}
+  - component: {fileID: 4803978937000525767}
   m_Layer: 8
   m_Name: FlyingMeleeEnemy
   m_TagString: Enemy
@@ -194,6 +195,7 @@ MonoBehaviour:
   _detectionRadius: 5
   _chargeSpeed: 12
   _contactDamage: 1
+  _chargeCooldown: 1
 --- !u!114 &8740049806083507197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -208,9 +210,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _initialDirection: 1
   _patrolSpeed: 2
+  _patrolHalfWidth: 3
   _groundMask:
     serializedVersion: 2
     m_Bits: 256
   _wallCheckDistance: 0.2
-  _patrolHalfWidth: 3
-
+--- !u!114 &4803978937000525767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2678474021457613025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9276b7e3173ead24c86110cc9b51b913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDistanceDespawn: 1
+  horizontalOnly: 1
+  ignoreWhilePlayerFalling: 1
+  despawnDistance: 20
+  enableFallDespawn: 1
+  despawnMinY: -20
+  lifetime: 0
