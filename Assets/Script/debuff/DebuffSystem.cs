@@ -53,11 +53,12 @@ public class DebuffSystem : MonoBehaviour
 
     private class TemporaryDebuff
     {
+        public DebuffType type;
         public int value;
         public Coroutine coroutine;
     }
 
-    private readonly Dictionary<DebuffType, TemporaryDebuff>
+    private readonly List<TemporaryDebuff>
         activeTemporaryDebuffs = new();
 
     private void Start()
@@ -99,7 +100,7 @@ public class DebuffSystem : MonoBehaviour
 
         if (limmitJump != null)
         {
-            limmitJump.Apply(finalStacks.jumpCount);
+            limmitJump.Apply(Mathf.Max(0, finalStacks.jumpCount));
             limmitJump.ChangeStatus();
         }
 
@@ -115,46 +116,41 @@ public class DebuffSystem : MonoBehaviour
         DebuffType type,
         float duration)
     {
-        if (type == DebuffType.all)
+        if (type < DebuffType.slow || type > DebuffType.all ||
+            type == DebuffType.DebuffTypeCount)
         {
             Debug.LogWarning(
-                "AddTemporaryDebuff: DebuffType.all is not supported.");
+                $"AddTemporaryDebuff: Unsupported debuff type {type}.");
             return;
-        }
-
-        if (activeTemporaryDebuffs.TryGetValue(type, out var oldDebuff))
-        {
-            StopCoroutine(oldDebuff.coroutine);
         }
 
         TemporaryDebuff debuff = new TemporaryDebuff
         {
+            type = type,
             value = value
         };
 
+        activeTemporaryDebuffs.Add(debuff);
         debuff.coroutine =
-            StartCoroutine(
-                TemporaryDebuffCoroutine(type, duration));
-
-        activeTemporaryDebuffs[type] = debuff;
+            StartCoroutine(TemporaryDebuffCoroutine(debuff, duration));
 
         ApplyDebuffs();
     }
 
     private IEnumerator TemporaryDebuffCoroutine(
-        DebuffType type,
+        TemporaryDebuff debuff,
         float duration)
     {
         yield return new WaitForSeconds(duration);
 
-        activeTemporaryDebuffs.Remove(type);
+        activeTemporaryDebuffs.Remove(debuff);
 
         ApplyDebuffs();
     }
 
     public void ResetTemporaryDebuffs()
     {
-        foreach (var debuff in activeTemporaryDebuffs.Values)
+        foreach (TemporaryDebuff debuff in activeTemporaryDebuffs)
         {
             StopCoroutine(debuff.coroutine);
         }
@@ -166,57 +162,38 @@ public class DebuffSystem : MonoBehaviour
 
     private DebuffStacks CreateTemporaryStacks()
     {
-        DebuffStacks stacks = new DebuffStacks();
+        DebuffStacks stacks = new DebuffStacks { jumpCount = 0 };
 
-        foreach (var pair in activeTemporaryDebuffs)
+        foreach (TemporaryDebuff debuff in activeTemporaryDebuffs)
         {
-            SetStackByType(
-                stacks,
-                pair.Key,
-                pair.Value.value);
+            switch (debuff.type)
+            {
+                case DebuffType.slow:
+                    stacks.slow += debuff.value;
+                    break;
+
+                case DebuffType.jump:
+                    stacks.jump += debuff.value;
+                    break;
+
+                case DebuffType.jumpCount:
+                    stacks.jumpCount -= debuff.value;
+                    break;
+
+                case DebuffType.fallAccelaration:
+                    stacks.fallAccelaration += debuff.value;
+                    break;
+
+                case DebuffType.all:
+                    stacks.slow += debuff.value;
+                    stacks.jump += debuff.value;
+                    stacks.jumpCount -= debuff.value;
+                    stacks.fallAccelaration += debuff.value;
+                    break;
+            }
         }
 
         return stacks;
-    }
-
-    private static int GetStackByType(
-        DebuffStacks stacks,
-        DebuffType type)
-    {
-        return type switch
-        {
-            DebuffType.slow => stacks.slow,
-            DebuffType.jump => stacks.jump,
-            DebuffType.jumpCount => stacks.jumpCount,
-            DebuffType.fallAccelaration =>
-                stacks.fallAccelaration,
-            _ => 0
-        };
-    }
-
-    private static void SetStackByType(
-        DebuffStacks stacks,
-        DebuffType type,
-        int value)
-    {
-        switch (type)
-        {
-            case DebuffType.slow:
-                stacks.slow = value;
-                break;
-
-            case DebuffType.jump:
-                stacks.jump = value;
-                break;
-
-            case DebuffType.jumpCount:
-                stacks.jumpCount = value;
-                break;
-
-            case DebuffType.fallAccelaration:
-                stacks.fallAccelaration = value;
-                break;
-        }
     }
 
     private DebuffStacks GenerateStacks(int floor)
