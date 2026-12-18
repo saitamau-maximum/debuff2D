@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6077216174776047893}
   - component: {fileID: 6772055726906904722}
   - component: {fileID: -3462931167138214830}
+  - component: {fileID: 4511534861792520864}
   m_Layer: 8
   m_Name: GroundChasingMeleeEnemy
   m_TagString: Enemy
@@ -219,3 +220,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 1
+--- !u!114 &4511534861792520864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2678474021457613025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9276b7e3173ead24c86110cc9b51b913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDistanceDespawn: 1
+  horizontalOnly: 1
+  ignoreWhilePlayerFalling: 1
+  despawnDistance: 15
+  enableFallDespawn: 1
+  despawnMinY: -20
+  lifetime: 0

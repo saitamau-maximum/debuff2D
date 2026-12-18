@@ -1839,6 +1839,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: FlyingMeleeEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 4803978937000525767, guid: 298e2ec145bd4144f91dcc882aa9578a, type: 3}
+      propertyPath: despawnDistance
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 6968727468815417535, guid: 298e2ec145bd4144f91dcc882aa9578a, type: 3}
       propertyPath: m_LocalPosition.x
       value: -5.15
@@ -1941,6 +1945,30 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b64cdf0cb6ce8541a5e6281cc078fe1, type: 3}
+--- !u!1 &896417769 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8265338434764605864, guid: 64272dc3193fed748a8d0806191beef8, type: 3}
+  m_PrefabInstance: {fileID: 5543909176690789296}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &896417777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 896417769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9276b7e3173ead24c86110cc9b51b913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDistanceDespawn: 1
+  horizontalOnly: 1
+  ignoreWhilePlayerFalling: 1
+  despawnDistance: 10
+  enableFallDespawn: 1
+  despawnMinY: -20
+  lifetime: 0
 --- !u!1001 &1007132920
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1949,6 +1977,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -3299294655536179025, guid: 406c927bdb6186945b49847ac7a5830a, type: 3}
+      propertyPath: despawnDistance
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 2678474021457613025, guid: 406c927bdb6186945b49847ac7a5830a, type: 3}
       propertyPath: m_Name
       value: FlyingRangedEnemy
@@ -2439,6 +2471,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1261961042 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2678474021457613025, guid: 19bb78af300f749498faf3ad6df24ef1, type: 3}
+  m_PrefabInstance: {fileID: 7628128425922098785}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1261961043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1261961042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9276b7e3173ead24c86110cc9b51b913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDistanceDespawn: 1
+  horizontalOnly: 1
+  ignoreWhilePlayerFalling: 1
+  despawnDistance: 15
+  enableFallDespawn: 1
+  despawnMinY: -20
+  lifetime: 0
 --- !u!114 &1269190823 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1980083965869432233, guid: 2ddf10fd57353594e853290bcbe9ef2f, type: 3}
@@ -3654,6 +3710,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 184482525756089474, guid: 5ca2ddc3cb5f29c48a5951d640953b5b, type: 3}
+      propertyPath: despawnDistance
+      value: 20
+      objectReference: {fileID: 0}
     - target: {fileID: 3851753297627906158, guid: 5ca2ddc3cb5f29c48a5951d640953b5b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.31
@@ -4451,6 +4511,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -4366712644290146210, guid: 64272dc3193fed748a8d0806191beef8, type: 3}
+      propertyPath: despawnDistance
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 8265338434764605864, guid: 64272dc3193fed748a8d0806191beef8, type: 3}
       propertyPath: m_Name
       value: ChaserEnemy
@@ -4495,10 +4559,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -4366712644290146210, guid: 64272dc3193fed748a8d0806191beef8, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8265338434764605864, guid: 64272dc3193fed748a8d0806191beef8, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 896417777}
   m_SourcePrefab: {fileID: 100100000, guid: 64272dc3193fed748a8d0806191beef8, type: 3}
 --- !u!1001 &6609438602136353267
 PrefabInstance:
@@ -4569,6 +4637,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SimpleMoveEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 4511534861792520864, guid: 19bb78af300f749498faf3ad6df24ef1, type: 3}
+      propertyPath: despawnDistance
+      value: 15
+      objectReference: {fileID: 0}
     - target: {fileID: 6968727468815417535, guid: 19bb78af300f749498faf3ad6df24ef1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -9.93
@@ -4609,10 +4681,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4511534861792520864, guid: 19bb78af300f749498faf3ad6df24ef1, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2678474021457613025, guid: 19bb78af300f749498faf3ad6df24ef1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1261961043}
   m_SourcePrefab: {fileID: 100100000, guid: 19bb78af300f749498faf3ad6df24ef1, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

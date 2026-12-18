@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 692044312007363983}
   - component: {fileID: 4390672718448919732}
   - component: {fileID: 5558787245827796}
+  - component: {fileID: 184482525756089474}
   m_Layer: 0
   m_Name: ShoppingCart
   m_TagString: Untagged
@@ -180,3 +181,22 @@ MonoBehaviour:
   damage: 1
   cooldownTime: 2
   groundLayerName: Ground
+--- !u!114 &184482525756089474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6632041910257610200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9276b7e3173ead24c86110cc9b51b913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDistanceDespawn: 1
+  horizontalOnly: 1
+  ignoreWhilePlayerFalling: 1
+  despawnDistance: 15
+  enableFallDespawn: 1
+  despawnMinY: -20
+  lifetime: 0

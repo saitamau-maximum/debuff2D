@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 5726103669602295172}
   - component: {fileID: 2362618828820242899}
   - component: {fileID: 4986087154372931528}
+  - component: {fileID: -4366712644290146210}
   m_Layer: 8
   m_Name: GroundBasicMeleeEnemy
   m_TagString: Enemy
@@ -216,3 +217,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 1
+--- !u!114 &-4366712644290146210
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8265338434764605864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9276b7e3173ead24c86110cc9b51b913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enableDistanceDespawn: 1
+  horizontalOnly: 1
+  ignoreWhilePlayerFalling: 1
+  despawnDistance: 15
+  enableFallDespawn: 1
+  despawnMinY: -20
+  lifetime: 0
