@@ -1,5 +1,15 @@
 using UnityEngine;
 
+[System.Flags]
+public enum DebuffKind
+{
+    None = 0,
+    Slow = 1 << 0,
+    ReducedJumpPower = 1 << 1,
+    ReducedJumpCount = 1 << 2,
+    FasterFalling = 1 << 3,
+}
+
 [System.Serializable]
 public class DebuffStacks
 {
@@ -22,6 +32,9 @@ public class FloorDifficultySystem : MonoBehaviour
     [SerializeField] private LimmitJump limmitJump;
     [SerializeField] private FallAccelarate fallDebuff;
     [SerializeField] private PlayerStatus status;
+
+    public DebuffKind ActiveDebuffs { get; private set; }
+    public event System.Action<DebuffKind> DebuffsChanged;
     
     
     // 他のデバフも追加可能
@@ -36,6 +49,12 @@ public class FloorDifficultySystem : MonoBehaviour
     public void ApplyDebuffs()
     {
         status.ResetToBaseValues();
+        float baseMoveSpeed = status.MoveSpeed;
+        float baseDashSpeed = status.DashSpeed;
+        float baseJumpPower = status.JumpPower;
+        int baseJumpCount = status.MaxJumpCount;
+        float baseGravity = status.Gravity;
+
         DebuffStacks stacks = useAutoGenerate
             ? GenerateStacks(currentFloor)
             : manualStacks;
@@ -58,6 +77,21 @@ public class FloorDifficultySystem : MonoBehaviour
             fallDebuff.ChangeStatus();
         }
 
+        DebuffKind activeDebuffs = DebuffKind.None;
+        if (status.MoveSpeed < baseMoveSpeed || status.DashSpeed < baseDashSpeed)
+            activeDebuffs |= DebuffKind.Slow;
+        if (status.JumpPower < baseJumpPower)
+            activeDebuffs |= DebuffKind.ReducedJumpPower;
+        if (status.MaxJumpCount < baseJumpCount)
+            activeDebuffs |= DebuffKind.ReducedJumpCount;
+        if (status.Gravity > baseGravity)
+            activeDebuffs |= DebuffKind.FasterFalling;
+
+        if (activeDebuffs != ActiveDebuffs)
+        {
+            ActiveDebuffs = activeDebuffs;
+            DebuffsChanged?.Invoke(activeDebuffs);
+        }
     }
 
     // 全デバフのスタック数を階層から生成する
